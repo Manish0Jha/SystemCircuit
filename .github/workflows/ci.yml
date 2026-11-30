@@ -15,7 +15,7 @@ jobs:
     name: Rust fmt, clippy, and tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -33,7 +33,7 @@ jobs:
     name: Rust clippy and tests (all features)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -82,7 +82,7 @@ jobs:
       SC_IT_PUBSUB_URI: "pubsub://sc-it-project/sc-it-traces/sc-it-sub"
       SC_IT_PUBSUB_EVENTS_URI: "pubsub://sc-it-project/sc-it-events/sc-it-events-sub"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -171,8 +171,8 @@ jobs:
     name: Helm chart lint and template matrix
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
       - name: Lint Helm chart
         run: helm lint deploy/helm/systemcircuit --set auth.bearer.existingSecret=sc-api-keys
       - name: Render provider combinations
@@ -244,7 +244,7 @@ jobs:
     name: Supply-chain license, advisory, and SBOM gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
@@ -264,7 +264,7 @@ jobs:
         run: |
           cargo install cargo-cyclonedx --locked
           cargo cyclonedx --format json --override-filename systemcircuit-sbom
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: systemcircuit-sbom
           path: "**/systemcircuit-sbom*.json"
@@ -273,8 +273,8 @@ jobs:
     name: .NET synthetic reference app and SDK tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
       - name: Build and test C# synthetic Order API
@@ -293,8 +293,8 @@ jobs:
       run:
         working-directory: ui
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Install dependencies
@@ -309,8 +309,8 @@ jobs:
       run:
         working-directory: sdk/node
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Install and test Node SDK
@@ -323,8 +323,8 @@ jobs:
       run:
         working-directory: sdk/python
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Run Python SDK tests
@@ -337,8 +337,8 @@ jobs:
       run:
         working-directory: sdk/go
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.22'
       - name: Run Go SDK tests
@@ -351,8 +351,8 @@ jobs:
       run:
         working-directory: sdk/java
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -363,7 +363,7 @@ jobs:
     name: C++17 SDK tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure, build, and test C++17 SDK
         run: |
           cmake -S sdk/cpp -B sdk/cpp/build
