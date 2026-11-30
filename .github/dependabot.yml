@@ -1,4 +1,6 @@
 # Grouped dependency updates, so they arrive as a few pull requests rather than many.
+# Groups take only minor and patch updates; each major version bump gets its own pull request,
+# so one breaking upgrade cannot block the rest of the group.
 version: 2
 updates:
   - package-ecosystem: cargo
@@ -10,6 +12,7 @@ updates:
     groups:
       rust-dependencies:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -18,6 +21,7 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directories: ["/ui", "/website", "/sdk/node"]
     schedule:
@@ -27,6 +31,7 @@ updates:
     groups:
       npm-dependencies:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: pip
     directory: /sdk/python
     schedule:
