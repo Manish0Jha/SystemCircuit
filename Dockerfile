@@ -53,7 +53,7 @@ RUN if [ -n "${CARGO_FEATURES}" ]; then \
 # -----------------------------------------------------------------------------
 # Stage 2: UI static asset builder
 # -----------------------------------------------------------------------------
-FROM node:22-alpine AS ui-builder
+FROM node:26-alpine AS ui-builder
 
 WORKDIR /ui
 
