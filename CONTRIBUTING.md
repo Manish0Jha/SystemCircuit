@@ -6,6 +6,40 @@ All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md
 
 ---
 
+## How changes get in
+
+- **Anyone** can open issues, start discussions, and open pull requests from a fork. You do not need write access to contribute.
+- **`main` is protected.** Every change, including the maintainer's, lands through a pull request that passes the required CI checks and the DCO check. Force pushes and branch deletion are blocked.
+- **CODEOWNERS** routes every pull request to the maintainer for review. Pull requests are squash-merged, so the PR title becomes the commit message: make it a clear Conventional Commit, such as `fix(analysis): ...`.
+- **First-time contributors:** a maintainer approves the first CI run on your pull request before it starts. This is a GitHub safety setting, not a judgement on your change.
+- **Releases** are cut only by the maintainer, from protected `v*` tags, and publishing waits for approval in the `release` environment.
+- **Security issues** go through [private vulnerability reporting](SECURITY.md), never public issues.
+
+## Developer Certificate of Origin
+
+Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org/) (DCO). By signing off a commit, you certify that you wrote it or otherwise have the right to submit it under the project's Apache-2.0 license. There is no CLA.
+
+Sign off every commit by adding `-s`:
+
+```bash
+git commit -s -m "fix(analysis): handle detached children"
+```
+
+This adds a trailer with your name and email:
+
+```text
+Signed-off-by: Your Name <you@example.com>
+```
+
+The `DCO` check fails on any pull request with an unsigned commit. To fix existing commits on your branch:
+
+```bash
+git rebase --signoff origin/main
+git push --force-with-lease
+```
+
+---
+
 ## Core Engineering Policies
 
 1. **Zero AI/LLM Runtime Dependencies (`ADR-0006`)**: Core Rust crates, SDKs, CLI, server, and UI must remain 100% deterministic with zero AI, LLM, or ML inference runtime dependencies (enforced via `deny.toml`).
@@ -109,6 +143,7 @@ npm run build
 
 Before opening a pull request, please verify:
 
+- [ ] Every commit is signed off (`git commit -s`), see [Developer Certificate of Origin](#developer-certificate-of-origin).
 - [ ] Code is formatted and lint-clean (`cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` for Rust changes).
 - [ ] All relevant unit and integration tests pass for the touched language(s)/crate(s).
 - [ ] No `unsafe` code introduced in Rust crates.

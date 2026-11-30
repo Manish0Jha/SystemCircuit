@@ -57,13 +57,25 @@ These come from [CONTRIBUTING.md](https://github.com/Manish0Jha/SystemCircuit/bl
    cargo test --workspace
    ```
 
-5. **Open a pull request** against `main`. CI runs on pull requests to `main` and on pushes to `main` and `feat/**` branches. See [testing](/SystemCircuit/contribute/testing/) for every job.
-6. **Respond to review.** A maintainer may ask for changes, tests, or an ADR.
+5. **Sign off every commit** with `git commit -s`. Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org/), and a `DCO` check fails on unsigned commits. To fix a branch: `git rebase --signoff origin/main`, then `git push --force-with-lease`.
+6. **Open a pull request** against `main`. CI runs on pull requests to `main` and on pushes to `main` and `feat/**` branches. If this is your first contribution, a maintainer approves the first CI run before it starts. See [testing](/SystemCircuit/contribute/testing/) for every job.
+7. **Respond to review.** Every pull request is routed to the maintainer (`CODEOWNERS`). Merging needs the required CI checks and the DCO check to pass. Pull requests are squash-merged, so write the title as a clear Conventional Commit, such as `fix(analysis): ...`.
+
+## Who can do what
+
+| Who | Can |
+| :--- | :--- |
+| Anyone | Open issues and discussions, fork, and open pull requests |
+| Triage role | Label, assign, and close issues and pull requests (no code access) |
+| Maintainer | Merge pull requests, cut releases from protected `v*` tags, and change settings |
+
+`main` is protected: no direct pushes, no force pushes, and no merges without passing checks. Report security issues privately through [GitHub security advisories](https://github.com/Manish0Jha/SystemCircuit/security/advisories/new), never in a public issue.
 
 ## Pull request checklist
 
 Before you open a pull request, check that:
 
+- Every commit is signed off (`git commit -s`).
 - Rust code is formatted and passes clippy with `-D warnings`.
 - Tests pass for every language or crate you touched.
 - No `unsafe` code was added.

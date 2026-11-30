@@ -1,0 +1,49 @@
+# Grouped dependency updates, so they arrive as a few pull requests rather than many.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      rust-dependencies:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories: ["/ui", "/website", "/sdk/node"]
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-dependencies:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /sdk/python
+    schedule:
+      interval: monthly
+  - package-ecosystem: gomod
+    directory: /sdk/go
+    schedule:
+      interval: monthly
+  - package-ecosystem: maven
+    directory: /sdk/java
+    schedule:
+      interval: monthly
+  - package-ecosystem: nuget
+    directories: ["/sdk/dotnet", "/examples/synthetic-order-csharp"]
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly

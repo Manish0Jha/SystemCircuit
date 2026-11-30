@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in SystemCircuit does not work as documented.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please check the [troubleshooting page](https://manish0jha.github.io/SystemCircuit/operate/troubleshooting/) and [existing issues](https://github.com/Manish0Jha/SystemCircuit/issues) first.
+        **Do not report security vulnerabilities here.** Use [private reporting](https://github.com/Manish0Jha/SystemCircuit/security/advisories/new) instead.
+        Remove secrets, tokens, and personal data from logs and traces before posting.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `sc version`, or the commit SHA if built from source.
+      placeholder: '{"cli_version":"0.1.0-alpha.0","schema_version":"1.0.0"}'
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI (sc)
+        - HTTP server (sc serve)
+        - Ingest worker (sc worker)
+        - Analysis (critical path, compare, simulate)
+        - Cloud storage or event bus backend
+        - Web explorer (ui/)
+        - SDK
+        - Helm chart or Docker image
+        - Website or documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, architecture, Rust version (if built from source), and Cargo features enabled.
+      placeholder: Ubuntu 24.04 x86_64, Rust 1.94, --features cloud-storage
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands and, if possible, a minimal trace file or fixture.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error message or relevant output.
+    validations:
+      required: true
