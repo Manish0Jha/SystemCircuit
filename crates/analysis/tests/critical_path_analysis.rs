@@ -346,6 +346,56 @@ fn tie_detection_flags_equal_length_parallel_branches_without_double_counting() 
 }
 
 #[test]
+fn detached_outliving_child_keeps_parent_exclusive_on_critical_path() {
+    // Regression for #5: audit starts inside root but ends after it (fire-and-forget).
+    // Root exclusive must keep the 90–100 ms self-time; critical path = 100 ms, not 90 ms.
+    let path = workspace_root()
+        .join("fixtures")
+        .join("synthetic")
+        .join("otlp")
+        .join("detached_outliving_child.otlp.json");
+    let bytes = fs::read(&path).expect("read detached_outliving_child.otlp.json");
+    let run = normalize(&bytes).expect("normalize detached_outliving_child");
+    let policy = GraphPolicy::from_run(&run);
+    let graphs = build_run_graphs(&run, &policy).expect("build graphs");
+    assert_eq!(graphs.len(), 1);
+    let snapshot = &graphs[0].snapshot;
+
+    let root = snapshot
+        .nodes
+        .iter()
+        .find(|n| n.id == "aaaaaaaaaaaaaaaa")
+        .expect("root node");
+    assert_eq!(root.duration_ns, 100_000_000);
+    assert_eq!(
+        root.exclusive_duration_ns,
+        Some(50_000_000),
+        "root exclusive = 100ms - auth(20) - db(30); audit overlap must not be subtracted"
+    );
+    assert!(
+        snapshot
+            .warnings
+            .iter()
+            .any(|w| w.code == "CLOCK_SKEW_DETECTED"),
+        "outliving child still flags clock skew"
+    );
+
+    let path_res = critical_path(snapshot, None).expect("critical path");
+    assert_eq!(path_res.critical_path_duration_ns, 100_000_000);
+    assert_eq!(path_res.observed_wall_duration_ns, 100_000_000);
+    assert_eq!(path_res.unexplained_gap_ns, 0);
+    assert_eq!(
+        path_res.outcome_node_id.as_deref(),
+        Some("aaaaaaaaaaaaaaaa")
+    );
+    assert!(
+        !path_res.node_timings.contains_key("dddddddddddddddd"),
+        "detached audit must stay off the outcome-scoped path"
+    );
+    assert_attribution_invariants(snapshot, None);
+}
+
+#[test]
 fn real_csharp_and_rust_gold_otlp_traces_satisfy_attribution_invariants() {
     let traces_dir = workspace_root()
         .join("fixtures")

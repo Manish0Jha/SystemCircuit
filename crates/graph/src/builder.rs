@@ -131,7 +131,11 @@ pub fn build_graph(
 
     let (spans_by_id, sorted_spans) = index_and_sort_spans(trace)?;
     let children_by_parent = group_direct_children(&sorted_spans, &spans_by_id);
-    let mut nodes = build_nodes(&sorted_spans, &children_by_parent)?;
+    let mut nodes = build_nodes(
+        &sorted_spans,
+        &children_by_parent,
+        policy.clock_skew_tolerance_ns,
+    )?;
 
     // Propagate ingestion warnings (e.g. DUPLICATE_SPAN_ID).
     let mut warnings: Vec<GraphWarning> = trace.warnings.clone();
@@ -256,10 +260,12 @@ fn group_direct_children<'a>(
 }
 
 /// Maps normalized spans to [`GraphNode`] entries with exact clipped child interval union
-/// `exclusive_duration_ns`.
+/// `exclusive_duration_ns`. Children that outlive their parent beyond `outlive_tolerance_ns`
+/// are treated as detached and are not subtracted from exclusive time.
 fn build_nodes(
     sorted_spans: &[&NormalizedSpan],
     children_by_parent: &BTreeMap<&str, Vec<&NormalizedSpan>>,
+    outlive_tolerance_ns: u64,
 ) -> Result<Vec<GraphNode>, ContractError> {
     let mut nodes: Vec<GraphNode> = Vec::with_capacity(sorted_spans.len());
     for &span in sorted_spans {
@@ -278,6 +284,7 @@ fn build_nodes(
             span.end_utc_ns,
             span.duration_ns,
             &child_intervals,
+            outlive_tolerance_ns,
         )?;
 
         nodes.push(GraphNode {
