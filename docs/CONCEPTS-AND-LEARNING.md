@@ -74,11 +74,11 @@ A plain parent/child trace therefore gets a complete critical path. For `fixture
 Span links, optionally typed with `systemcircuit.edge.kind`, still add explicit edges. An explicit blocking edge whose target starts before its source finishes (beyond the tolerance) contradicts its timestamps: it is ignored, reported as `CAUSALITY_CONFLICT`, and confidence is capped at `medium`. A critical path therefore never exceeds the observed wall time this way. Declared cycles are still rejected (`cycle detected in execution graph`).
 
 ### Clipped-Interval Exclusive Time (Zero Double-Counting)
-For any node $u$ with interval $[s_u, e_u]$ and contained child spans $\{c_1, \dots, c_k\}$, SystemCircuit computes **exclusive duration** by clipping every child interval to $[s_u, e_u]$, taking the **union** of those clipped intervals, and subtracting the union length from `duration_ns`:
+For any node $u$ with interval $[s_u, e_u]$ and **contained** child spans $\{c_1, \dots, c_k\}$ (children that finish by $e_u$ within clock tolerance), SystemCircuit computes **exclusive duration** by clipping every such child interval to $[s_u, e_u]$, taking the **union** of those clipped intervals, and subtracting the union length from `duration_ns`:
 
 $$\text{exclusive}(u) = (e_u - s_u) - \left|\bigcup_{i=1}^{k} \big([s_{c_i}, e_{c_i}] \cap [s_u, e_u]\big)\right|$$
 
-All arithmetic uses checked integer nanoseconds (`i64`/`u64`) — zero floating-point drift.
+A child that outlives $u$ beyond clock tolerance is treated as detached (fire-and-forget) and is **not** subtracted — the parent still owns that overlapping self-time on the critical path. All arithmetic uses checked integer nanoseconds (`i64`/`u64`) — zero floating-point drift.
 
 ### Worked 100 ms Example (`fixtures/synthetic/worked_example.json`)
 
