@@ -2938,7 +2938,7 @@ dependencies = [
  "aws-config",
  "aws-sdk-sqs",
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "flate2",
  "futures-util",
  "http-body-util",
