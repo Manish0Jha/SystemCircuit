@@ -35,7 +35,7 @@ axum = "0.8"
 clap = { version = "4.5", features = ["derive"] }
 sha2 = "0.10"
 hex = "0.4"
-jsonschema = { version = "0.28", default-features = false }
+jsonschema = { version = "0.64", default-features = false }
 flate2 = "1.0"
 prost = "0.13"
 object_store = { version = "0.14", default-features = false }
