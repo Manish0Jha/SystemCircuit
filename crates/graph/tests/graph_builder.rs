@@ -191,32 +191,65 @@ fn end_to_end_ingest_to_graph_duplicate_spans_propagates_warning() {
 }
 
 #[test]
+fn exclusive_time_skips_detached_outliving_child() {
+    // Parent 0–100ms; contained auth/db; audit 90–300ms outlives parent (#5).
+    let parent = make_span("trace-detach", "root", None, 0, 100_000_000);
+    let auth = make_span("trace-detach", "auth", Some("root"), 10_000_000, 30_000_000);
+    let db = make_span("trace-detach", "db", Some("root"), 40_000_000, 70_000_000);
+    let audit = make_span(
+        "trace-detach",
+        "audit",
+        Some("root"),
+        90_000_000,
+        300_000_000,
+    );
+    let trace = make_trace("trace-detach", vec![parent, auth, db, audit]);
+    let result = build_graph(&trace, &GraphPolicy::default()).expect("build_graph");
+    assert!(result.has_warning_code(WARNING_CLOCK_SKEW_DETECTED));
+    let root = result
+        .snapshot
+        .nodes
+        .iter()
+        .find(|n| n.id == "root")
+        .expect("root");
+    assert_eq!(root.exclusive_duration_ns, Some(50_000_000));
+}
+
+#[test]
 fn exclusive_time_nested_overlapping_and_skewed_children() {
     // Nested + overlapping parallel children:
     // Parent [0, 100]: children [10, 40], [30, 60], [70, 90] -> union = [10,60] (50) + [70,90] (20) = 70 -> exclusive = 30.
-    let ex = compute_exclusive_duration_ns(0, 100, 100, &[(10, 40), (30, 60), (70, 90)])
+    let ex = compute_exclusive_duration_ns(0, 100, 100, &[(10, 40), (30, 60), (70, 90)], 0)
         .expect("compute exclusive");
     assert_eq!(ex, 30);
 
-    // Clock-skewed children extending before start, after end, and completely disjoint:
+    // Children that finish within the parent (or start early but still end inside) are clipped;
+    // children that outlive the parent beyond tolerance are detached and not subtracted:
     // Parent [100, 200] (dur 100), children:
-    // [-50, 120] -> clipped [100, 120] (20)
-    // [180, 300] -> clipped [180, 200] (20)
-    // [0, 50]    -> clipped empty (0)
-    // [250, 400] -> clipped empty (0)
-    // Union = 40 -> exclusive = 60, no underflow!
+    // [-50, 120] -> ends inside -> clipped [100, 120] (20)
+    // [180, 300] -> outlives parent -> skipped
+    // [0, 50]    -> disjoint before parent -> empty
+    // [250, 400] -> disjoint after parent -> empty
+    // Union = 20 -> exclusive = 80, no underflow!
     let ex_skew = compute_exclusive_duration_ns(
         100,
         200,
         100,
         &[(-50, 120), (180, 300), (0, 50), (250, 400)],
+        0,
     )
     .expect("compute skewed exclusive");
-    assert_eq!(ex_skew, 60);
+    assert_eq!(ex_skew, 80);
 
-    // Child completely enclosing parent due to severe skew -> clipped to full parent -> exclusive = 0.
-    let ex_full = compute_exclusive_duration_ns(100, 200, 100, &[(0, 500)]).expect("full clip");
-    assert_eq!(ex_full, 0);
+    // Child that completely encloses the parent outlives it -> detached, exclusive stays full.
+    let ex_full =
+        compute_exclusive_duration_ns(100, 200, 100, &[(0, 500)], 0).expect("detached enclose");
+    assert_eq!(ex_full, 100);
+
+    // Within tolerance, an outliving child is still treated as contained and subtracted.
+    let ex_tolerant =
+        compute_exclusive_duration_ns(100, 200, 100, &[(180, 200 + 500)], 500).expect("tolerant");
+    assert_eq!(ex_tolerant, 80);
 }
 
 #[test]
@@ -660,7 +693,8 @@ fn property_extreme_nanosecond_timestamps_never_overflow() {
         .iter()
         .find(|n| n.id == "p-min")
         .expect("p-min");
-    assert_eq!(p_min.exclusive_duration_ns, Some(500));
+    // Child outlives parent: detached, so exclusive equals full parent duration.
+    assert_eq!(p_min.exclusive_duration_ns, Some(1_000));
 
     // Crossing zero from negative to positive timestamps.
     let cross_parent = make_span("trace-zero", "p-zero", None, -500, 500);

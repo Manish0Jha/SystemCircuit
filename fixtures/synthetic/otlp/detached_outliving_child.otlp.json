@@ -1,0 +1,59 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": { "stringValue": "svc" }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "abcdef0123456789abcdef0123456789",
+              "spanId": "aaaaaaaaaaaaaaaa",
+              "name": "root",
+              "kind": 2,
+              "startTimeUnixNano": "1000000000",
+              "endTimeUnixNano": "1100000000",
+              "status": { "code": 1 }
+            },
+            {
+              "traceId": "abcdef0123456789abcdef0123456789",
+              "spanId": "bbbbbbbbbbbbbbbb",
+              "parentSpanId": "aaaaaaaaaaaaaaaa",
+              "name": "auth",
+              "kind": 3,
+              "startTimeUnixNano": "1010000000",
+              "endTimeUnixNano": "1030000000",
+              "status": { "code": 1 }
+            },
+            {
+              "traceId": "abcdef0123456789abcdef0123456789",
+              "spanId": "cccccccccccccccc",
+              "parentSpanId": "aaaaaaaaaaaaaaaa",
+              "name": "db",
+              "kind": 3,
+              "startTimeUnixNano": "1040000000",
+              "endTimeUnixNano": "1070000000",
+              "status": { "code": 1 }
+            },
+            {
+              "traceId": "abcdef0123456789abcdef0123456789",
+              "spanId": "dddddddddddddddd",
+              "parentSpanId": "aaaaaaaaaaaaaaaa",
+              "name": "audit",
+              "kind": 3,
+              "startTimeUnixNano": "1090000000",
+              "endTimeUnixNano": "1300000000",
+              "status": { "code": 1 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
